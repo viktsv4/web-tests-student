@@ -91,3 +91,26 @@ git rev-parse HEAD
 - [Page Object — к практике по архитектуре](https://playwright.dev/docs/pom)
 - [Спецификация API Testboard — к лабораторной](https://testboard.avito.com/docs/swagger.json)
 - [Как сделать форк репозитория](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
+
+## Выполненная практика по архитектуре UI-тестов
+
+В [tests/practice/login.spec.js](tests/practice/login.spec.js) три независимых теста:
+
+- **Пустая форма.** Первый тест перенесён на Page Object. При отправке пустой формы он проверяет сообщения «Email обязателен» и «Пароль обязателен».
+- **Вход через API.** Тест открывает профиль через меню пользователя и проверяет, что в профиле виден email учебного аккаунта.
+- **Регистрация ★.** Гость переходит из формы входа к регистрации, создаёт пользователя с уникальным email и проверяет этот email в профиле.
+
+В `pages/` находятся локаторы и действия для главной страницы, форм входа и регистрации и страницы профиля. Проверки результатов остались в тестах. Модуль `helpers/auth.js` получает сессию через API и записывает её в localStorage. Фикстура `authedPage` в `fixtures/auth.fixture.js` передаёт авторизованную страницу тесту профиля.
+
+Для входа через API скопируйте `.env.example` в локальный `.env` и заполните `E2E_USER_EMAIL` и `E2E_USER_PASSWORD` данными учебного аккаунта. Модуль `configs/environment.js` читает настройки и передаёт адрес стенда в конфигурацию Playwright. Оба гостевых теста работают без `.env`.
+
+### Запуск и проверка
+
+```bash
+npm test -- tests/practice -g "пустая форма"
+npm test -- tests/practice -g "после входа через API"
+npm test -- tests/practice -g "регистрация через форму"
+npm test -- tests/practice
+npm test -- tests/practice --repeat-each=3
+npm run report
+```
